@@ -1,0 +1,194 @@
+{
+  "version": 1,
+  "built": "2026-12-06",
+  "projects": [
+    {
+      "id": "northwind",
+      "name": "NORTHWIND",
+      "host": "northwind.example / portal",
+      "status": "CLOSED",
+      "tag": "web / session review",
+      "date": "2026-11",
+      "headline": "Community bank portal review: stale sessions, verbose errors, missing CSP.",
+      "sections": [
+        {
+          "title": "SUMMARY",
+          "lines": [
+            ["info", "Fictional demo engagement. Every host uses the reserved .example TLD."],
+            ["key", "scope: portal login, account export, password reset"],
+            ["dim", "stack: nginx / .NET 8 / SQL Server"],
+            ["warn", "staging shares the production TLS certificate"]
+          ]
+        },
+        {
+          "title": "ACCESS",
+          "lines": [
+            ["ok", "review account: demo.user / ExampleOnly-2026!"],
+            ["info", "session cookie: HttpOnly set, Secure missing on staging"],
+            ["dim", "path: /login -> /account -> /export"]
+          ]
+        },
+        {
+          "title": "FINDINGS",
+          "lines": [
+            ["err", "stack traces returned on /api/quote for malformed JSON"],
+            ["warn", "no CSP header; inline event handlers accepted"],
+            ["warn", "reset token valid for 72 hours"],
+            ["ok", "TLS 1.2+, modern cipher suites"],
+            ["dim", "9 of 11 hosts share one origin"]
+          ]
+        },
+        {
+          "title": "RECOVERY",
+          "lines": [
+            ["ok", "rotate demo credentials after the review"],
+            ["info", "enable HSTS with preload"],
+            ["info", "disable verbose errors in production"],
+            ["dim", "report: northwind-review.txt"]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "harbor",
+      "name": "HARBOR",
+      "host": "api.harbor.example / v2",
+      "status": "CLOSED",
+      "tag": "mobile api",
+      "date": "2026-10",
+      "headline": "Logistics API review: IDOR on shipment IDs, JWT without expiry.",
+      "sections": [
+        {
+          "title": "SUMMARY",
+          "lines": [
+            ["info", "Fictional demo engagement. Mobile backend for a logistics client."],
+            ["key", "base: https://api.harbor.example/v2"],
+            ["dim", "stack: Express / Postgres / Redis"],
+            ["info", "auth: Bearer JWT issued by /v2/auth/login"]
+          ]
+        },
+        {
+          "title": "ACCESS",
+          "lines": [
+            ["ok", "review account: harbor.qa / ExamplePass!23"],
+            ["info", "JWT stored in app private storage"],
+            ["dim", "path: login -> list -> shipment detail"]
+          ]
+        },
+        {
+          "title": "FINDINGS",
+          "lines": [
+            ["err", "IDOR: GET /v2/shipments/{id} returns other tenants"],
+            ["err", "JWT has no exp or aud claim"],
+            ["warn", "no rate limit on /v2/auth/login"],
+            ["ok", "TLS 1.3 and HSTS present"],
+            ["dim", "request logging excludes tokens"]
+          ]
+        },
+        {
+          "title": "RECOVERY",
+          "lines": [
+            ["ok", "add tenant check in shipment lookup"],
+            ["info", "issue exp/aud claims and rotate the signing key"],
+            ["info", "add login throttling"],
+            ["dim", "report: harbor-api-review.txt"]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lumen",
+      "name": "LUMEN",
+      "host": "app.lumen.example / graphql",
+      "status": "ACTIVE",
+      "tag": "graphql / authz",
+      "date": "2026-09",
+      "headline": "SaaS dashboard: open introspection, inconsistent field-level authz.",
+      "sections": [
+        {
+          "title": "SUMMARY",
+          "lines": [
+            ["info", "Fictional demo engagement. Multi-tenant SaaS dashboard."],
+            ["key", "endpoint: https://app.lumen.example/graphql"],
+            ["dim", "stack: React / Apollo / Node"],
+            ["info", "introspection enabled in production"]
+          ]
+        },
+        {
+          "title": "ACCESS",
+          "lines": [
+            ["ok", "review account: lumen.review / ExampleOnly!77"],
+            ["info", "session: httpOnly cookie plus CSRF token"],
+            ["dim", "path: login -> workspace -> admin settings"]
+          ]
+        },
+        {
+          "title": "FINDINGS",
+          "lines": [
+            ["warn", "introspection exposes admin mutations"],
+            ["warn", "query batching allows 100 operations per request"],
+            ["ok", "CSP present and strict"],
+            ["ok", "dependency scan clean"],
+            ["dim", "edge cache only on static assets"]
+          ]
+        },
+        {
+          "title": "RECOVERY",
+          "lines": [
+            ["ok", "disable introspection in production"],
+            ["info", "add query depth and cost limits"],
+            ["info", "gate admin mutations by role"],
+            ["dim", "report: lumen-graphql-review.txt"]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "atlas",
+      "name": "ATLAS",
+      "host": "lab.atlas.example / ad",
+      "status": "CLOSED",
+      "tag": "ad / home lab",
+      "date": "2026-08",
+      "headline": "Home-lab AD review: Kerberoastable service accounts, weak password policy.",
+      "sections": [
+        {
+          "title": "SUMMARY",
+          "lines": [
+            ["info", "Fictional demo engagement. Self-owned Active Directory lab."],
+            ["key", "domain: lab.atlas.example"],
+            ["dim", "stack: Windows Server 2022 / AD DS"],
+            ["info", "lab isolated from production"]
+          ]
+        },
+        {
+          "title": "ACCESS",
+          "lines": [
+            ["ok", "lab account: LAB\\svc_sql / ExampleLab!01"],
+            ["info", "WinRM 5985 reachable from the lab subnet"],
+            ["dim", "path: VPN -> jump host -> DC01"]
+          ]
+        },
+        {
+          "title": "FINDINGS",
+          "lines": [
+            ["err", "3 service accounts with SPN and weak passwords"],
+            ["warn", "password policy: 8 chars, no lockout"],
+            ["ok", "SMB signing enabled"],
+            ["ok", "LDAP signing required"],
+            ["dim", "2 stale computer accounts"]
+          ]
+        },
+        {
+          "title": "RECOVERY",
+          "lines": [
+            ["ok", "rotate service account passwords"],
+            ["info", "enable fine-grained password policy"],
+            ["info", "remove stale computer objects"],
+            ["dim", "report: atlas-ad-review.txt"]
+          ]
+        }
+      ]
+    }
+  ]
+}
